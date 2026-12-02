@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>אתגר השברים – משחק תרגול כפל וחילוק שברים</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      font-weight: 800;
+      margin: 0 3px;
+    }
+    .frac .num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 5px 2px 5px;
+    }
+    .frac .den {
+      padding: 2px 5px 0 5px;
+    }
+    .mixed-frac {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      gap: 2px;
+      font-weight: 800;
+    }
+    .math-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: center;
+    }
+    @keyframes bounceIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      65% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-bounce-in {
+      animation: bounceIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <header class="bg-gradient-to-l from-indigo-700 via-blue-700 to-sky-700 text-white shadow-lg py-4 px-4">
+    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl bg-white/15 p-2 rounded-2xl">🏆</span>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight">אתגר השברים</h1>
+          <p class="text-sky-100 text-xs sm:text-sm">כפל וחילוק שברים • תרגול ושאלות מילוליות לכיתה ו'</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="headerStats" class="hidden flex items-center gap-2 sm:gap-3">
+          <div class="bg-white/15 px-3 py-1.5 rounded-xl text-center">
+            <div class="text-[11px] text-sky-200 font-bold">ניקוד</div>
+            <div id="scoreBadge" class="text-base sm:text-lg font-black text-amber-300">0</div>
+          </div>
+          <div class="bg-white/15 px-3 py-1.5 rounded-xl text-center">
+            <div class="text-[11px] text-sky-200 font-bold">רצף</div>
+            <div id="streakBadge" class="text-base sm:text-lg font-black text-emerald-300">0 🔥</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl w-full mx-auto px-4 py-6 flex-grow flex flex-col justify-center">
+
+    <section id="startScreen" class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-6 sm:p-8 space-y-6 animate-bounce-in">
+      <div class="text-center space-y-1.5">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900">מוכנים לאתגר?</h2>
+        <p class="text-slate-600 text-sm sm:text-base">בחרו את רמת הקושי, הפעולה וסוג השאלות וצאו לדרך!</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="block text-sm font-extrabold text-slate-700">1. בחרו רמת קושי:</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" onclick="selectOption('level', 'A', this)" class="level-btn p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 text-right transition cursor-pointer shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-base">🌱 רמה א' – בסיסית</span>
+              <span class="text-xs font-bold bg-emerald-200/80 text-emerald-900 px-2 py-0.5 rounded-full">מומלץ להתחלה</span>
+            </div>
+            <p class="text-xs text-emerald-800 mt-1">שברים פשוטים ומוכלים (ללא צורך בצמצום)</p>
+          </button>
+          <button type="button" onclick="selectOption('level', 'B', this)" class="level-btn p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-right transition cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-base">🚀 רמה ב' – מתקדמת</span>
+              <span class="text-xs font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">מאתגר</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">מספרים מעורבים, צמצום ושאלות דו-שלביות</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="block text-sm font-extrabold text-slate-700">2. מה תרצו לתרגל?</label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" onclick="selectOption('topic', 'both', this)" class="topic-btn p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-extrabold text-sm sm:text-base transition cursor-pointer shadow-xs">
+            ✨ כפל וחילוק יחד
+          </button>
+          <button type="button" onclick="selectOption('topic', 'mul', this)" class="topic-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm sm:text-base transition cursor-pointer">
+            ✖️ רק כפל שברים
+          </button>
+          <button type="button" onclick="selectOption('topic', 'div', this)" class="topic-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm sm:text-base transition cursor-pointer">
+            ➗ רק חילוק שברים
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="block text-sm font-extrabold text-slate-700">3. סוג השאלות (שאלה מילולית = 15 נק׳!):</label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" onclick="selectOption('kind', 'mixed', this)" class="kind-btn p-3.5 rounded-2xl border-2 border-sky-600 bg-sky-50 text-sky-900 font-extrabold text-sm sm:text-base transition cursor-pointer shadow-xs">
+            🎯 משולב (תרגילים ומילוליות)
+          </button>
+          <button type="button" onclick="selectOption('kind', 'numeric', this)" class="kind-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm sm:text-base transition cursor-pointer">
+            🔢 רק תרגילי מספרים
+          </button>
+          <button type="button" onclick="selectOption('kind', 'word', this)" class="kind-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm sm:text-base transition cursor-pointer">
+            📖 רק שאלות מילוליות (30)
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-1">
+        <button onclick="startGame()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 active:scale-[0.99] text-white font-black text-xl shadow-lg transition cursor-pointer">
+          🚀 התחל משחק!
+        </button>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-600">
+          <div class="flex items-center gap-2">
+            <span id="questionCounter">שאלה 1 מתוך 10</span>
+            <span id="activeLevelTag" class="px-2 py-0.5 rounded-md text-xs font-extrabold"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="pointsTag" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold"></span>
+            <span id="questionTypeTag" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold"></span>
+          </div>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-l from-indigo-500 to-sky-500 rounded-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <div id="questionCard" class="bg-white rounded-3xl shadow-md border border-slate-200 p-6 sm:p-8 space-y-6">
+        <div id="questionPrompt" class="text-center"></div>
+        <div id="optionsGrid" class="grid grid-cols-2 gap-3 sm:gap-4 pt-1"></div>
+
+        <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 space-y-2 text-sm sm:text-base">
+          <div id="feedbackTitle" class="font-black text-lg"></div>
+          <div id="feedbackExplanation" class="leading-relaxed"></div>
+        </div>
+
+        <div id="nextBtnWrap" class="hidden pt-1">
+          <button onclick="nextQuestion()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-lg shadow transition cursor-pointer">
+            לשאלה הבאה ⬅️
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button onclick="returnToMenu()" class="text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-800 underline cursor-pointer">
+          חזרה לתפריט הראשי (החלפת רמה / נושא)
+        </button>
+      </div>
+    </section>
+
+    <section id="summaryScreen" class="hidden bg-white rounded-3xl shadow-lg border border-slate-200 p-6 sm:p-8 text-center space-y-6 animate-bounce-in">
+      <div id="trophyEmoji" class="text-6xl">🏅</div>
+      <div class="space-y-1">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900">כל הכבוד! סיימתם את הסבב!</h2>
+        <p id="summaryMessage" class="text-slate-600 text-base sm:text-lg"></p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+          <div class="text-xs font-bold text-amber-800">ניקוד סופי</div>
+          <div id="finalScore" class="text-2xl sm:text-3xl font-black text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+          <div class="text-xs font-bold text-emerald-800">תשובות נכונות</div>
+          <div id="finalCorrect" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">0/10</div>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5">
+          <div class="text-xs font-bold text-sky-800">רצף שיא</div>
+          <div id="finalBestStreak" class="text-2xl sm:text-3xl font-black text-sky-600 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+        <button onclick="startGame()" class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow transition cursor-pointer">
+          🔄 שחקו סבב נוסף (שאלות חדשות)
+        </button>
+        <button onclick="returnToMenu()" class="px-6 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base transition cursor-pointer">
+          ⚙️ שינוי רמה או נושא
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const config = {
+      level: 'A',
+      topic: 'both',
+      kind: 'mixed'
+    };
+
+    const state = {
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      bestStreak: 0,
+      answered: false,
+      attemptsUsed: 0
+    };
+
+    const usedQuestionSignatures = new Set();
+
+    function f(num, den) {
+      return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+    }
+
+    function mf(whole, num, den) {
+      return `<span class="mixed-frac"><span>${whole}</span>${f(num, den)}</span>`;
+    }
+
+    function eq(htmlStr) {
+      return `<span class="math-ltr gap-2">${htmlStr}</span>`;
+    }
+
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatReducedFraction(num, den) {
+      if (num === 0) return '0';
+      const g = gcd(num, den);
+      const rNum = num / g;
+      const rDen = den / g;
+      if (rDen === 1) return `${rNum}`;
+      if (rNum > rDen) {
+        const whole = Math.floor(rNum / rDen);
+        const rem = rNum % rDen;
+        return rem === 0 ? `${whole}` : mf(whole, rem, rDen);
+      }
+      return f(rNum, rDen);
+    }
+
+    function formatSimpleFraction(num, den) {
+      if (num === den) return '1';
+      return f(num, den);
+    }
+
+    function buildRawUnreducedOptions(n1, d1, n2, d2) {
+      const correctNum = n1 * n2;
+      const correctDen = d1 * d2;
+      const correctHTML = formatSimpleFraction(correctNum, correctDen);
+      const candidates = new Set([correctHTML]);
+
+      candidates.add(formatSimpleFraction(n1 + n2, d1 + d2));
+      candidates.add(formatSimpleFraction(n1 * n2, Math.max(d1, d2)));
+      if (n1 * d2 < d1 * n2) {
+        candidates.add(formatSimpleFraction(n1 * d2, d1 * n2));
+      } else {
+        candidates.add(formatSimpleFraction(d1 * n2, n1 * d2));
+      }
+
+      let offset = 1;
+      while (candidates.size < 4) {
+        const altNum = Math.max(1, correctNum + offset);
+        if (altNum <= correctDen) {
+          candidates.add(formatSimpleFraction(altNum, correctDen));
+        } else {
+          candidates.add(formatSimpleFraction(correctNum, correctDen + offset));
+        }
+        offset++;
+      }
+      return {
+        options: shuffle(Array.from(candidates)).slice(0, 4),
+        correct: correctHTML
+      };
+    }
+
+    function buildReducedOptions(num, den) {
+      const correctHTML = formatReducedFraction(num, den);
+      const candidates = new Set([correctHTML]);
+      const g = gcd(num, den);
+      const rNum = num / g;
+      const rDen = den / g;
+
+      const distractors = [
+        formatReducedFraction(rDen, rNum),
+        formatReducedFraction(rNum + 1, rDen),
+        formatReducedFraction(Math.max(1, rNum - 1), rDen),
+        formatReducedFraction(rNum, rDen + 1),
+        formatReducedFraction(rNum * 2, rDen)
+      ];
+      for (const d of distractors) {
+        if (candidates.size < 4 && d !== correctHTML) candidates.add(d);
+      }
+      return {
+        options: shuffle(Array.from(candidates)),
+        correct: correctHTML
+      };
+    }
+
+    function buildIntOptions(correctVal) {
+      const candidates = new Set([`${correctVal}`]);
+      const offsets = [-2, -1, 1, 2, 3, 4];
+      for (const off of shuffle(offsets)) {
+        const val = correctVal + off;
+        if (val > 0 && candidates.size < 4) {
+          candidates.add(`${val}`);
+        }
+      }
+      return {
+        options: shuffle(Array.from(candidates)),
+        correct: `${correctVal}`
+      };
+    }
+
+    function genNumericMulLevelA() {
+      const denoms = [2, 3, 4, 5, 6];
+      const d1 = denoms[randInt(0, denoms.length - 1)];
+      const d2 = denoms[randInt(0, denoms.length - 1)];
+      const n1 = randInt(1, d1 - 1);
+      const n2 = randInt(1, d2 - 1);
+
+      const sig = `num-mul-A-${n1}/${d1}*${n2}/${d2}`;
+      const { options, correct } = buildRawUnreducedOptions(n1, d1, n2, d2);
+      const resNum = n1 * n2;
+      const resDen = d1 * d2;
+
+      return {
+        sig,
+        topic: 'mul',
+        kind: 'numeric',
+        level: 'A',
+        promptHTML: `<div class="text-base font-bold text-slate-500 mb-3">חשבו את תרגיל הכפל:</div>
+                     <div class="text-3xl sm:text-4xl font-black text-slate-900">${eq(`${f(n1, d1)} <span>×</span> ${f(n2, d2)} <span>=</span> <span class="text-indigo-600">?</span>`)}</div>`,
+        options,
+        correct,
+        explanation: `כופלים מונה במונה ומכנה במכנה: ${eq(`${f(n1, d1)} × ${f(n2, d2)} = ${f(`${n1} × ${n2}`, `${d1} × ${d2}`)} = ${f(resNum, resDen)}`)}`
+      };
+    }
+
+    function genNumericMulLevelB() {
+      const mode = randInt(1, 3);
+      if (mode === 1) {
+        const w = randInt(1, 3);
+        const d1 = [2, 3, 4, 5][randInt(0, 3)];
+        const n1 = randInt(1, d1 - 1);
+        const d2 = [2, 3, 4, 6][randInt(0, 3)];
+        const n2 = randInt(1, d2 - 1);
+        const impNum = w * d1 + n1;
+        const resNum = impNum * n2;
+        const resDen = d1 * d2;
+        const { options, correct } = buildReducedOptions(resNum, resDen);
+        return {
+          sig: `num-mul-B1-${w}_${n1}/${d1}*${n2}/${d2}`,
+          topic: 'mul',
+          kind: 'numeric',
+          level: 'B',
+          promptHTML: `<div class="text-base font-bold text-slate-500 mb-3">הפכו לשבר מדומה וחשבו:</div>
+                       <div class="text-3xl sm:text-4xl font-black text-slate-900">${eq(`${mf(w, n1, d1)} <span>×</span> ${f(n2, d2)} <span>=</span> <span class="text-indigo-600">?</span>`)}</div>`,
+          options,
+          correct,
+          explanation: `הופכים את המספר המעורב לשבר מדומה: ${eq(`${mf(w, n1, d1)} = ${f(impNum, d1)}`)}, ואז כופלים ומצמצמים: ${eq(`${f(impNum, d1)} × ${f(n2, d2)} = ${correct}`)}`
+        };
+      } else if (mode === 2) {
+        const pairs = [
+          [3, 4, 2, 9], [4, 5, 5, 8], [2, 7, 7, 10], [3, 8, 4, 9], [5, 6, 3, 10], [4, 9, 3, 8]
+        ];
+        const [n1, d1, n2, d2] = pairs[randInt(0, pairs.length - 1)];
+        const { options, correct } = buildReducedOptions(n1 * n2, d1 * d2);
+        return {
+          sig: `num-mul-B2-${n1}/${d1}*${n2}/${d2}`,
+          topic: 'mul',
+          kind: 'numeric',
+          level: 'B',
+          promptHTML: `<div class="text-base font-bold text-slate-500 mb-3">חשבו וצמצמו לתוצאה הפשוטה ביותר:</div>
+                       <div class="text-3xl sm:text-4xl font-black text-slate-900">${eq(`${f(n1, d1)} <span>×</span> ${f(n2, d2)} <span>=</span> <span class="text-indigo-600">?</span>`)}</div>`,
+          options,
+          correct,
+          explanation: `כופלים מונה במונה ומכנה במכנה: ${eq(`${f(n1 * n2, d1 * d2)}`)}, ולאחר צמצום מקבלים ${correct}.`
+        };
+      } else {
+        const w = randInt(1, 3);
+        const den = [2, 3, 4, 5, 6][randInt(0, 4)];
+        const num = randInt(1, den - 1);
+        const wholeMult = randInt(2, 5);
+        const impNum = w * den + num;
+        const { options, correct } = buildReducedOptions(impNum * wholeMult, den);
+        const leftIsMixed = Math.random() < 0.5;
+        const expr = leftIsMixed
+          ? `${mf(w, num, den)} <span>×</span> <span>${wholeMult}</span>`
+          : `<span>${wholeMult}</span> <span>×</span> ${mf(w, num, den)}`;
+        return {
+          sig: `num-mul-B3-${w}_${num}/${den}*${wholeMult}-${leftIsMixed}`,
+          topic: 'mul',
+          kind: 'numeric',
+          level: 'B',
+          promptHTML: `<div class="text-base font-bold text-slate-500 mb-3">חשבו את מכפלת המספר המעורב והשלם:</div>
+                       <div class="text-3xl sm:text-4xl font-black text-slate-900">${eq(`${expr} <span>=</span> <span class="text-indigo-600">?</span>`)}</div>`,
+          options,
+          correct,
+          explanation: `ממירים לשבר מדומה וכופלים בשלם: ${eq(`${mf(w, num, den)} × ${wholeMult} = ${f(impNum, den)} × ${wholeMult} = ${correct}`)}`
+        };
+      }
+    }
+
+    function genNumericDivLevelA() {
+      const denoms = [3, 4, 5, 6, 7, 8, 9, 10, 12];
+      const d1 = denoms[randInt(0, denoms.length - 1)];
+      const mult = Math.random() < 0.5 ? 1 : 2;
+      const d2 = d1 * mult;
+      const n1 = randInt(1, d1 - 1);
+      const expandedN1 = n1 * mult;
+      const divisors = [];
+      for (let k = 1; k <= expandedN1; k++) {
+        if (expandedN1 % k === 0 && !(mult === 1 && k === n1)) {
+          divisors.push(k);
+        }
+      }
+      const n2 = divisors.length > 0 ? divisors[randInt(0, divisors.length - 1)] : 1;
+      const ans = expandedN1 / n2;
+      const { options, correct } = buildIntOptions(ans);
+
+      const explanation = mult === 1
+        ? `המכנים זהים (${d1}), לכן מחלקים את המונים זה בזה: ${eq(`${n1} : ${n2} = ${ans}`)}`
+        : `מרחיבים למכנה משותף (${d2}): ${eq(`${f(n1, d1)} = ${f(expandedN1, d2)}`)}, ואז מחלקים מונים: ${eq(`${expandedN1} : ${n2} = ${ans}`)}`;
+
+      return {
+        sig: `num-div-A-${n1}/${d1}:${n2}/${d2}`,
+        topic: 'div',
+        kind: 'numeric',
+        level: 'A',
+        promptHTML: `<div class="text-base font-bold text-slate-500 mb-3">חשבו את תרגיל החילוק (שברים מוכלים):</div>
+                     <div class="text-3xl sm:text-4xl font-black text-slate-900">${eq(`${f(n1, d1)} <span>:</span> ${f(n2, d2)} <span>=</span> <span class="text-indigo-600">?</span>`)}</div>`,
+        options,
+        correct,
+        explanation
+      };
+    }
+
+    function genNumericDivLevelB() {
+      const mode = randInt(1, 3);
+      if (mode === 1) {
+        const whole = randInt(2, 6);
+        const den = [3, 4, 5, 6, 8][randInt(0, 4)];
+        const num = [1, 2, 3].filter(k => (whole * den) % k === 0 && k < den)[0] || 1;
+        const ans = (whole * den) / num;
+        const { options, correct } = buildIntOptions(ans);
+        return {
+          sig: `num-div-B1-${whole}:${num}/${den}`,
+          topic: 'div',
+          kind: 'numeric',
+          level: 'B',
+          promptHTML: `<div class="text-base font-bold text-slate-500 mb-3">כמה פעמים השבר נכנס בשלם?</div>
+                       <div class="text-3xl sm:text-4xl font-black text-slate-900">${eq(`<span>${whole}</span> <span>:</span> ${f(num, den)} <span>=</span> <span class="text-indigo-600">?</span>`)}</div>`,
+          options,
+          correct,
+          explanation: `כופלים בהופכי של השבר: ${eq(`${whole} × ${f(den, num)} = ${f(whole * den, num)} = ${ans}`)}`
+        };
+      } else if (mode === 2) {
+        const cases = [
+          [1, 1, 2, 1, 4, 6],
+          [1, 1, 2, 3, 4, 2],
+          [2, 1, 4, 3, 4, 3],
+          [1, 2, 3, 1, 6, 10],
+          [2, 1, 2, 5, 8, 4],
+          [1, 3, 5, 2, 5, 4]
+        ];
+        const [w, n1, d1, n2, d2, ans] = cases[randInt(0, cases.length - 1)];
+        const { options, correct } = buildIntOptions(ans);
+        return {
+          sig: `num-div-B2-${w}_${n1}/${d1}:${n2}/${d2}`,
+          topic: 'div',
+          kind: 'numeric',
+          level: 'B',
+          promptHTML: `<div class="text-base font-bold text-slate-500 mb-3">הפכו לשבר מדומה וחשבו:</div>
+                       <div class="text-3xl sm:text-4xl font-black text-slate-900">${eq(`${mf(w, n1, d1)} <span>:</span> ${f(n2, d2)} <span>=</span> <span class="text-indigo-600">?</span>`)}</div>`,
+          options,
+          correct,
+          explanation: `הופכים לשבר מדומה: ${eq(`${mf(w, n1, d1)} = ${f(w * d1 + n1, d1)}`)}, מרחיבים ומחלקים מונים לקבלת <strong>${ans}</strong>.`
+        };
+      } else {
+        const cases = [
+          [1, 4, 1, 2, 1, 2],
+          [1, 6, 1, 3, 1, 2],
+          [2, 5, 4, 5, 1, 2],
+          [3, 8, 3, 4, 1, 2],
+          [2, 3, 4, 5, 5, 6],
+          [3, 4, 9, 8, 2, 3]
+        ];
+        const [n1, d1, n2, d2, ansN, ansD] = cases[randInt(0, cases.length - 1)];
+        const { options, correct } = buildReducedOptions(ansN, ansD);
+        return {
+          sig: `num-div-B3-${n1}/${d1}:${n2}/${d2}`,
+          topic: 'div',
+          kind: 'numeric',
+          level: 'B',
+          promptHTML: `<div class="text-base font-bold text-slate-500 mb-3">פתרו בעזרת כפל בהופכי:</div>
+                       <div class="text-3xl sm:text-4xl font-black text-slate-900">${eq(`${f(n1, d1)} <span>:</span> ${f(n2, d2)} <span>=</span> <span class="text-indigo-600">?</span>`)}</div>`,
+          options,
+          correct,
+          explanation: `כופלים בהופכי של השבר השני: ${eq(`${f(n1, d1)} × ${f(d2, n2)} = ${correct}`)}`
+        };
+      }
+    }
+
+    const wordProblemBank = [
+      {
+        sig: 'wp-mul-1', topic: 'mul', level: 'A',
+        text: `נועה אפתה עוגה והשאירה ${f(3, 4)} ממנה על השולחן. אחיה אכל ${f(1, 2)} מהכמות שנשארה. איזה חלק מהעוגה השלמה אכל אחיה?`,
+        makeOptions: () => buildRawUnreducedOptions(3, 4, 1, 2),
+        explanation: `כדי למצוא חלק מתוך חלק כופלים: ${eq(`${f(3, 4)} × ${f(1, 2)} = ${f(3, 8)}`)} מהעוגה השלמה.`
+      },
+      {
+        sig: 'wp-mul-2', topic: 'mul', level: 'A',
+        text: `בבקבוק יש ${f(4, 5)} ליטר מיץ תפוזים. עומר שתה ${f(1, 2)} מהמיץ שבבקבוק. כמה ליטר מיץ שתה עומר?`,
+        makeOptions: () => buildRawUnreducedOptions(4, 5, 1, 2),
+        explanation: `מחשבים ${f(1, 2)} מתוך ${f(4, 5)} ליטר: ${eq(`${f(4, 5)} × ${f(1, 2)} = ${f(4, 10)}`)} ליטר.`
+      },
+      {
+        sig: 'wp-mul-3', topic: 'mul', level: 'A',
+        text: `אורך מלבן הוא ${f(3, 5)} מטר ורוחבו הוא ${f(2, 3)} מטר. מהו שטח המלבן במטרים רבועים?`,
+        makeOptions: () => buildRawUnreducedOptions(3, 5, 2, 3),
+        explanation: `שטח מלבן שווה לאורך כפול רוחב: ${eq(`${f(3, 5)} × ${f(2, 3)} = ${f(6, 15)}`)} מ"ר.`
+      },
+      {
+        sig: 'wp-mul-4', topic: 'mul', level: 'A',
+        text: `למאיה יש ${f(2, 3)} חפיסת שוקולד. היא נתנה לחברתה ${f(1, 4)} מהכמות שיש לה. איזה חלק מחפיסה שלמה קיבלה החברה?`,
+        makeOptions: () => buildRawUnreducedOptions(2, 3, 1, 4),
+        explanation: `מחשבים ${f(1, 4)} מתוך ${f(2, 3)}: ${eq(`${f(2, 3)} × ${f(1, 4)} = ${f(2, 12)}`)} מחפיסה שלמה.`
+      },
+      {
+        sig: 'wp-mul-5', topic: 'mul', level: 'A',
+        text: `בכיתה ו' ${f(3, 5)} מהתלמידים הם בנים. ${f(2, 3)} מהבנים משתתפים בחוג כדורסל. איזה חלק מכלל תלמידי הכיתה הם בנים בחוג כדורסל?`,
+        makeOptions: () => buildRawUnreducedOptions(3, 5, 2, 3),
+        explanation: `כופלים את שני השברים: ${eq(`${f(3, 5)} × ${f(2, 3)} = ${f(6, 15)}`)} מכלל תלמידי הכיתה.`
+      },
+      {
+        sig: 'wp-mul-6', topic: 'mul', level: 'A',
+        text: `לגיא יש סרט קישוט באורך ${f(3, 4)} מטר. הוא השתמש ב-${f(2, 3)} מהסרט כדי לקשט מתנה. מה אורך הסרט שבו השתמש?`,
+        makeOptions: () => buildRawUnreducedOptions(3, 4, 2, 3),
+        explanation: `מחשבים ${f(2, 3)} מתוך ${f(3, 4)} מטר: ${eq(`${f(3, 4)} × ${f(2, 3)} = ${f(6, 12)}`)} מטר.`
+      },
+      {
+        sig: 'wp-mul-7', topic: 'mul', level: 'A',
+        text: `במתכון לעוגיות נדרשת ${f(2, 3)} כוס סוכר. שיר מכינה רק ${f(1, 2)} מהכמות שבמתכון. כמה כוסות סוכר תצטרך שיר?`,
+        makeOptions: () => buildRawUnreducedOptions(2, 3, 1, 2),
+        explanation: `כופלים בחצי: ${eq(`${f(2, 3)} × ${f(1, 2)} = ${f(2, 6)}`)} כוס סוכר.`
+      },
+      {
+        sig: 'wp-mul-8', topic: 'mul', level: 'A',
+        text: `המרחק מביתו של איתי לבית הספר הוא ${f(4, 5)} ק"מ. איתי כבר עבר ${f(3, 4)} מהדרך. כמה ק"מ עבר איתי עד כה?`,
+        makeOptions: () => buildRawUnreducedOptions(4, 5, 3, 4),
+        explanation: `מחשבים ${f(3, 4)} מתוך ${f(4, 5)} ק"מ: ${eq(`${f(4, 5)} × ${f(3, 4)} = ${f(12, 20)}`)} ק"מ.`
+      },
+      {
+        sig: 'wp-mul-9', topic: 'mul', level: 'A',
+        text: `בגינה של סבא, ${f(2, 5)} מהשטח מיועד לירקות. ב-${f(1, 2)} משטח הירקות שתולים עגבניות. איזה חלק מכל הגינה שתול בעגבניות?`,
+        makeOptions: () => buildRawUnreducedOptions(2, 5, 1, 2),
+        explanation: `כופלים: ${eq(`${f(2, 5)} × ${f(1, 2)} = ${f(2, 10)}`)} משטח הגינה.`
+      },
+      {
+        sig: 'wp-mul-10', topic: 'mul', level: 'A',
+        text: `בקופסה יש ${f(5, 6)} ק"ג תותים. אמא השתמשה ב-${f(3, 5)} מהתותים להכנת ריבה. כמה ק"ג תותים נכנסו לריבה?`,
+        makeOptions: () => buildRawUnreducedOptions(5, 6, 3, 5),
+        explanation: `כופלים: ${eq(`${f(5, 6)} × ${f(3, 5)} = ${f(15, 30)}`)} ק"ג תותים.`
+      },
+      {
+        sig: 'wp-mul-11', topic: 'mul', level: 'B',
+        text: `רוכב אופניים נוסע במהירות קבועה ועובר ${mf(2, 1, 2)} ק"מ בכל רבע שעה. כמה ק"מ יעבור בשעה שלמה (4 רבעי שעה)?`,
+        makeOptions: () => buildIntOptions(10),
+        explanation: `ממירים לשבר מדומה וכופלים ב-4: ${eq(`${mf(2, 1, 2)} × 4 = ${f(5, 2)} × 4 = 10`)} ק"מ.`
+      },
+      {
+        sig: 'wp-mul-12', topic: 'mul', level: 'B',
+        text: `אורך ארגז חול מלבני הוא ${mf(1, 3, 4)} מטר ורוחבו 2 מטרים. מהו שטח ארגז החול במטרים רבועים?`,
+        makeOptions: () => buildReducedOptions(7, 2),
+        explanation: `ממירים לשבר מדומה וכופלים בשלם: ${eq(`${mf(1, 3, 4)} × 2 = ${f(7, 4)} × 2 = ${f(14, 4)} = ${mf(3, 1, 2)}`)} מ"ר.`
+      },
+      {
+        sig: 'wp-mul-13', topic: 'mul', level: 'B',
+        text: `במכל יש ${mf(3, 1, 3)} ליטר שמן. השתמשו ב-${f(3, 5)} מהשמן לטיגון. כמה ליטר שמן נותרו במכל?`,
+        makeOptions: () => buildReducedOptions(4, 3),
+        explanation: `השתמשו ב-${eq(`${mf(3, 1, 3)} × ${f(3, 5)} = ${f(10, 3)} × ${f(3, 5)} = 2`)} ליטר, ולכן נותרו ${eq(`${mf(3, 1, 3)} - 2 = ${mf(1, 1, 3)}`)} ליטר.`
+      },
+      {
+        sig: 'wp-mul-14', topic: 'mul', level: 'B',
+        text: `עלות ק"ג אגוזים היא ${mf(4, 1, 2)} שקלים (בעשרות). יובל קנה 4 ק"ג. כמה שילם יובל (בעשרות)?`,
+        makeOptions: () => buildIntOptions(18),
+        explanation: `כופלים מספר מעורב בשלם: ${eq(`${mf(4, 1, 2)} × 4 = ${f(9, 2)} × 4 = 18`)}.`
+      },
+      {
+        sig: 'wp-mul-15', topic: 'mul', level: 'B',
+        text: `בספרייה ${f(3, 4)} מהספרים הם ספרי קריאה, ומתוכם ${f(2, 9)} הם ספרי מתח. איזה חלק מכלל ספרי הספרייה הם ספרי מתח?`,
+        makeOptions: () => buildReducedOptions(1, 6),
+        explanation: `כופלים ומצמצמים: ${eq(`${f(3, 4)} × ${f(2, 9)} = ${f(6, 36)} = ${f(1, 6)}`)} מכלל הספרים.`
+      },
+      {
+        sig: 'wp-div-1', topic: 'div', level: 'A',
+        text: `על השולחן נשארו ${f(6, 8)} ממגש פיצה. כל ילד אוכל ${f(2, 8)} מגש. לכמה ילדים תספיק הפיצה?`,
+        makeOptions: () => buildIntOptions(3),
+        explanation: `המכנים זהים, מחלקים מונים: ${eq(`${f(6, 8)} : ${f(2, 8)} = 6 : 2 = 3`)} ילדים.`
+      },
+      {
+        sig: 'wp-div-2', topic: 'div', level: 'A',
+        text: `לדני יש ${f(3, 4)} חפיסת שוקולד. הוא מחלק אותה לחברים כך שכל חבר מקבל ${f(1, 8)} חפיסה. לכמה חברים יספיק השוקולד?`,
+        makeOptions: () => buildIntOptions(6),
+        explanation: `מרחיבים למכנה משותף: ${eq(`${f(3, 4)} = ${f(6, 8)}`)}, ואז מחלקים: ${eq(`${f(6, 8)} : ${f(1, 8)} = 6`)} חברים.`
+      },
+      {
+        sig: 'wp-div-3', topic: 'div', level: 'A',
+        text: `למאיה יש סרט קישוט באורך ${f(2, 3)} מטר. לעטיפת מתנה אחת דרוש סרט באורך ${f(1, 6)} מטר. כמה מתנות תוכל מאיה לעטוף?`,
+        makeOptions: () => buildIntOptions(4),
+        explanation: `מרחיבים לשישיות: ${eq(`${f(2, 3)} = ${f(4, 6)}`)}, ומחלקים: ${eq(`${f(4, 6)} : ${f(1, 6)} = 4`)} מתנות.`
+      },
+      {
+        sig: 'wp-div-4', topic: 'div', level: 'A',
+        text: `אורך מסלול הליכה בפארק הוא ${f(9, 10)} ק"מ. בכל ${f(3, 10)} ק"מ מוצב ספסל למנוחה. כמה ספסלים מוצבים לאורך המסלול?`,
+        makeOptions: () => buildIntOptions(3),
+        explanation: `המכנים זהים: ${eq(`${f(9, 10)} : ${f(3, 10)} = 9 : 3 = 3`)} ספסלים.`
+      },
+      {
+        sig: 'wp-div-5', topic: 'div', level: 'A',
+        text: `במתכון לעוגיות נדרשת ${f(1, 8)} כוס שמן לתבנית אחת. בכלי המדידה יש ${f(1, 2)} כוס שמן. לכמה תבניות יספיק השמן?`,
+        makeOptions: () => buildIntOptions(4),
+        explanation: `מרחיבים לשמיניות: ${eq(`${f(1, 2)} = ${f(4, 8)}`)}, ומחלקים: ${eq(`${f(4, 8)} : ${f(1, 8)} = 4`)} תבניות.`
+      },
+      {
+        sig: 'wp-div-6', topic: 'div', level: 'A',
+        text: `בבקבוק יש ${f(4, 5)} ליטר מים. רועי מוזג את המים לכוסות, שבכל אחת מהן נכנס ${f(1, 10)} ליטר. כמה כוסות ימלא רועי?`,
+        makeOptions: () => buildIntOptions(8),
+        explanation: `מרחיבים לעשיריות: ${eq(`${f(4, 5)} = ${f(8, 10)}`)}, ומחלקים: ${eq(`${f(8, 10)} : ${f(1, 10)} = 8`)} כוסות.`
+      },
+      {
+        sig: 'wp-div-7', topic: 'div', level: 'A',
+        text: `לדנה יש חבל באורך ${f(8, 12)} מטר. היא גוזרת ממנו קטעים שווים באורך ${f(2, 12)} מטר כל אחד. כמה קטעים תקבל?`,
+        makeOptions: () => buildIntOptions(4),
+        explanation: `המכנים זהים: ${eq(`${f(8, 12)} : ${f(2, 12)} = 8 : 2 = 4`)} קטעים.`
+      },
+      {
+        sig: 'wp-div-8', topic: 'div', level: 'A',
+        text: `בקנקן יש ${f(3, 5)} ליטר שוקו. כל ספל מכיל ${f(3, 10)} ליטר. כמה ספלים אפשר למלא מהקנקן?`,
+        makeOptions: () => buildIntOptions(2),
+        explanation: `מרחיבים לעשיריות: ${eq(`${f(3, 5)} = ${f(6, 10)}`)}, ומחלקים: ${eq(`${f(6, 10)} : ${f(3, 10)} = 6 : 3 = 2`)} ספלים.`
+      },
+      {
+        sig: 'wp-div-9', topic: 'div', level: 'A',
+        text: `לנגר יש לוח עץ באורך ${f(2, 3)} מטר. הוא מנסר ממנו חלקים שאורך כל אחד מהם הוא ${f(2, 9)} מטר. לכמה חלקים יתחלק הלוח?`,
+        makeOptions: () => buildIntOptions(3),
+        explanation: `מרחיבים לתשיעיות: ${eq(`${f(2, 3)} = ${f(6, 9)}`)}, ומחלקים: ${eq(`${f(6, 9)} : ${f(2, 9)} = 6 : 2 = 3`)} חלקים.`
+      },
+      {
+        sig: 'wp-div-10', topic: 'div', level: 'A',
+        text: `בשקית יש ${f(3, 4)} ק"ג קמח. להכנת לחמנייה אחת דרוש ${f(3, 16)} ק"ג קמח. כמה לחמניות אפשר להכין מהקמח שבשקית?`,
+        makeOptions: () => buildIntOptions(4),
+        explanation: `מרחיבים לחלקי 16: ${eq(`${f(3, 4)} = ${f(12, 16)}`)}, ומחלקים: ${eq(`${f(12, 16)} : ${f(3, 16)} = 12 : 3 = 4`)} לחמניות.`
+      },
+      {
+        sig: 'wp-div-11', topic: 'div', level: 'B',
+        text: `בכד יש ${mf(1, 1, 2)} ליטר לימונדה. מוזגים אותה לכוסות שבכל אחת נכנס ${f(1, 4)} ליטר. כמה כוסות אפשר למלא?`,
+        makeOptions: () => buildIntOptions(6),
+        explanation: `הופכים לשבר מדומה ומרחיבים: ${eq(`${mf(1, 1, 2)} = ${f(3, 2)} = ${f(6, 4)}`)}, ומחלקים: ${eq(`${f(6, 4)} : ${f(1, 4)} = 6`)} כוסות.`
+      },
+      {
+        sig: 'wp-div-12', topic: 'div', level: 'B',
+        text: `יש לחלק 3 ק"ג אורז לשקיות, שבכל שקית נכנס ${f(3, 4)} ק"ג. כמה שקיות ימולאו?`,
+        makeOptions: () => buildIntOptions(4),
+        explanation: `מחלקים שלם בשבר: ${eq(`3 : ${f(3, 4)} = 3 × ${f(4, 3)} = 4`)} שקיות.`
+      },
+      {
+        sig: 'wp-div-13', topic: 'div', level: 'B',
+        text: `אורך קרש עץ הוא ${mf(2, 1, 4)} מטר. מנסרים אותו לחתיכות שוות באורך ${f(3, 4)} מטר כל אחת. כמה חתיכות יתקבלו?`,
+        makeOptions: () => buildIntOptions(3),
+        explanation: `הופכים לשבר מדומה: ${eq(`${mf(2, 1, 4)} = ${f(9, 4)}`)}, ומחלקים: ${eq(`${f(9, 4)} : ${f(3, 4)} = 9 : 3 = 3`)} חתיכות.`
+      },
+      {
+        sig: 'wp-div-14', topic: 'div', level: 'B',
+        text: `פועל סולל ${f(3, 8)} ק"מ כביש ביום. כמה ימים ייקח לו לסלול כביש באורך ${mf(1, 7, 8)} ק"מ?`,
+        makeOptions: () => buildIntOptions(5),
+        explanation: `הופכים לשבר מדומה: ${eq(`${mf(1, 7, 8)} = ${f(15, 8)}`)}, ומחלקים: ${eq(`${f(15, 8)} : ${f(3, 8)} = 15 : 3 = 5`)} ימים.`
+      },
+      {
+        sig: 'wp-div-15', topic: 'div', level: 'B',
+        text: `בחבית יש ${mf(2, 1, 2)} ליטר מיץ. ממלאים בקבוקים של ${f(5, 8)} ליטר כל אחד. כמה בקבוקים מלאים יתקבלו?`,
+        makeOptions: () => buildIntOptions(4),
+        explanation: `הופכים לשבר מדומה ומרחיבים: ${eq(`${mf(2, 1, 2)} = ${f(5, 2)} = ${f(20, 8)}`)}, ומחלקים: ${eq(`${f(20, 8)} : ${f(5, 8)} = 4`)} בקבוקים.`
+      }
+    ];
+
+    function getWordQuestionObj(wpItem) {
+      const { options, correct } = wpItem.makeOptions();
+      return {
+        sig: wpItem.sig,
+        topic: wpItem.topic,
+        kind: 'word',
+        level: wpItem.level,
+        promptHTML: `<div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 sm:p-5 text-right text-base sm:text-lg font-medium text-slate-800 leading-relaxed">${wpItem.text}</div>`,
+        options,
+        correct,
+        explanation: wpItem.explanation
+      };
+    }
+
+    function selectOption(group, value, btnEl) {
+      config[group] = value;
+      const selector = group === 'level' ? '.level-btn' : (group === 'topic' ? '.topic-btn' : '.kind-btn');
+
+      if (group === 'level') {
+        document.querySelectorAll(selector).forEach(btn => {
+          btn.className = 'level-btn p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-right transition cursor-pointer';
+        });
+        btnEl.className = value === 'A'
+          ? 'level-btn p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 text-right transition cursor-pointer shadow-xs'
+          : 'level-btn p-4 rounded-2xl border-2 border-purple-600 bg-purple-50 text-purple-950 text-right transition cursor-pointer shadow-xs';
+      } else {
+        const activeClass = group === 'topic'
+          ? 'topic-btn p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-extrabold text-sm sm:text-base transition cursor-pointer shadow-xs'
+          : 'kind-btn p-3.5 rounded-2xl border-2 border-sky-600 bg-sky-50 text-sky-900 font-extrabold text-sm sm:text-base transition cursor-pointer shadow-xs';
+        const inactiveClass = `${group}-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm sm:text-base transition cursor-pointer`;
+        document.querySelectorAll(selector).forEach(btn => btn.className = inactiveClass);
+        btnEl.className = activeClass;
+      }
+    }
+
+    function buildRoundQuestions() {
+      const round = [];
+      const roundSigs = new Set();
+
+      let topicsList = [];
+      if (config.topic === 'both') {
+        topicsList = shuffle(['mul', 'mul', 'mul', 'mul', 'mul', 'div', 'div', 'div', 'div', 'div']);
+      } else {
+        topicsList = Array(10).fill(config.topic);
+      }
+
+      let kindsList = [];
+      if (config.kind === 'mixed') {
+        kindsList = shuffle(['numeric', 'numeric', 'numeric', 'numeric', 'numeric', 'word', 'word', 'word', 'word', 'word']);
+      } else {
+        kindsList = Array(10).fill(config.kind);
+      }
+
+      const getWPPool = (topic) => {
+        let matching = wordProblemBank.filter(w => w.level === config.level && w.topic === topic);
+        if (matching.length === 0) matching = wordProblemBank.filter(w => w.topic === topic);
+        const fresh = shuffle(matching.filter(w => !usedQuestionSignatures.has(w.sig)));
+        const older = shuffle(matching.filter(w => usedQuestionSignatures.has(w.sig)));
+        return [...fresh, ...older];
+      };
+
+      const wpPools = { mul: getWPPool('mul'), div: getWPPool('div') };
+      const wpPointers = { mul: 0, div: 0 };
+
+      for (let i = 0; i < 10; i++) {
+        const chosenTopic = topicsList[i];
+        const wantWord = kindsList[i] === 'word';
+        let q = null;
+        let attempts = 0;
+
+        while (attempts < 40) {
+          attempts++;
+          if (wantWord && wpPools[chosenTopic].length > 0) {
+            const pool = wpPools[chosenTopic];
+            const wpCandidate = pool[wpPointers[chosenTopic] % pool.length];
+            wpPointers[chosenTopic]++;
+            if (!roundSigs.has(wpCandidate.sig)) {
+              q = getWordQuestionObj(wpCandidate);
+              break;
+            }
+          } else {
+            let candidate;
+            if (config.level === 'A') {
+              candidate = chosenTopic === 'mul' ? genNumericMulLevelA() : genNumericDivLevelA();
+            } else {
+              candidate = chosenTopic === 'mul' ? genNumericMulLevelB() : genNumericDivLevelB();
+            }
+
+            if (!roundSigs.has(candidate.sig) && (!usedQuestionSignatures.has(candidate.sig) || attempts > 20)) {
+              q = candidate;
+              break;
+            }
+          }
+        }
+
+        if (!q) {
+          q = config.level === 'A'
+            ? (chosenTopic === 'mul' ? genNumericMulLevelA() : genNumericDivLevelA())
+            : (chosenTopic === 'mul' ? genNumericMulLevelB() : genNumericDivLevelB());
+        }
+        roundSigs.add(q.sig);
+        usedQuestionSignatures.add(q.sig);
+        round.push(q);
+      }
+
+      return round;
+    }
+
+    function startGame() {
+      state.questions = buildRoundQuestions();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.answered = false;
+      state.attemptsUsed = 0;
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('summaryScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      document.getElementById('headerStats').classList.remove('hidden');
+
+      updateStatsUI();
+      renderCurrentQuestion();
+    }
+
+    function returnToMenu() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('summaryScreen').classList.add('hidden');
+      document.getElementById('headerStats').classList.add('hidden');
+      document.getElementById('startScreen').classList.remove('hidden');
+    }
+
+    function updateStatsUI() {
+      document.getElementById('scoreBadge').textContent = state.score;
+      document.getElementById('streakBadge').textContent = `${state.streak} 🔥`;
+    }
+
+    function renderCurrentQuestion() {
+      state.answered = false;
+      state.attemptsUsed = 0;
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+
+      document.getElementById('questionCounter').textContent = `שאלה ${state.currentIndex + 1} מתוך ${total}`;
+      const levelTag = document.getElementById('activeLevelTag');
+      if (config.level === 'A') {
+        levelTag.textContent = "רמה א'";
+        levelTag.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold bg-emerald-100 text-emerald-800';
+      } else {
+        levelTag.textContent = "רמה ב'";
+        levelTag.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold bg-purple-100 text-purple-800';
+      }
+
+      const basePts = q.kind === 'word' ? 15 : 10;
+      document.getElementById('pointsTag').textContent = `+${basePts} נק׳`;
+
+      const topicLabel = q.topic === 'mul' ? 'כפל שברים' : 'חילוק שברים';
+      const kindLabel = q.kind === 'word' ? 'שאלה מילולית' : 'תרגיל חישוב';
+      document.getElementById('questionTypeTag').textContent = `${topicLabel} • ${kindLabel}`;
+      document.getElementById('progressBar').style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+
+      document.getElementById('questionPrompt').innerHTML = q.promptHTML;
+      document.getElementById('feedbackBox').classList.add('hidden');
+      document.getElementById('nextBtnWrap').classList.add('hidden');
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+
+      q.options.forEach(optHTML => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn py-4 px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-400 text-slate-900 font-black text-2xl transition cursor-pointer flex items-center justify-center min-h-[72px] shadow-2xs';
+        btn.innerHTML = optHTML;
+        btn.dataset.value = optHTML;
+        btn.onclick = () => handleAnswer(btn, optHTML);
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(clickedBtn, chosenHTML) {
+      if (state.answered || clickedBtn.disabled) return;
+
+      const q = state.questions[state.currentIndex];
+      const isCorrect = (chosenHTML === q.correct);
+      const allBtns = document.querySelectorAll('.option-btn');
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackExplanation = document.getElementById('feedbackExplanation');
+
+      feedbackBox.classList.remove(
+        'hidden',
+        'bg-emerald-50', 'border-emerald-300', 'text-emerald-950',
+        'bg-rose-50', 'border-rose-300', 'text-rose-950',
+        'bg-amber-50', 'border-amber-300', 'text-amber-950'
+      );
+
+      // ניסיון ראשון שגוי -> הזדמנות נוספת ללא חשיפת התשובה
+      if (!isCorrect && state.attemptsUsed === 0) {
+        state.attemptsUsed = 1;
+        state.streak = 0;
+        updateStatsUI();
+
+        clickedBtn.disabled = true;
+        clickedBtn.className = 'option-btn py-4 px-4 rounded-2xl border-2 border-rose-400 bg-rose-100/80 text-rose-900 font-black text-2xl flex items-center justify-center min-h-[72px] opacity-65 animate-shake';
+
+        feedbackBox.classList.add('bg-amber-50', 'border', 'border-amber-300', 'text-amber-950');
+        feedbackTitle.textContent = '🤔 כמעט! נסו שוב – נשארה לכם עוד הזדמנות אחת!';
+        feedbackExplanation.innerHTML = 'בדקו שוב את החישוב ובחרו תשובה אחרת.';
+        return;
+      }
+
+      // סיום השאלה (תשובה נכונה בניסיון 1 או 2, או טעות בניסיון 2)
+      state.answered = true;
+
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-indigo-50', 'hover:border-indigo-400', 'cursor-pointer');
+        if (btn.dataset.value === q.correct) {
+          btn.className = 'option-btn py-4 px-4 rounded-2xl border-2 border-emerald-600 bg-emerald-100 text-emerald-950 font-black text-2xl flex items-center justify-center min-h-[72px] shadow-sm';
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.className = 'option-btn py-4 px-4 rounded-2xl border-2 border-rose-500 bg-rose-100 text-rose-900 font-black text-2xl flex items-center justify-center min-h-[72px] animate-shake';
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      if (isCorrect) {
+        state.correctCount++;
+        if (state.attemptsUsed === 0) {
+          state.streak++;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        }
+
+        const basePoints = q.kind === 'word' ? 15 : 10;
+        const streakBonus = (state.attemptsUsed === 0 && state.streak >= 3) ? 5 : 0;
+        state.score += (basePoints + streakBonus);
+
+        feedbackBox.classList.add('bg-emerald-50', 'border', 'border-emerald-300', 'text-emerald-950');
+        let bonusText = '';
+        if (state.attemptsUsed === 1) {
+          bonusText = ' (כל הכבוד על התיקון בניסיון השני!)';
+        } else if (q.kind === 'word' && streakBonus > 0) {
+          bonusText = ' (+15 נק׳ שאלה מילולית + 5 בונוס רצף 🔥)';
+        } else if (q.kind === 'word') {
+          bonusText = ' (+15 נק׳ על שאלה מילולית! ⭐)';
+        } else if (streakBonus > 0) {
+          bonusText = ' (+5 בונוס רצף 🔥)';
+        }
+        feedbackTitle.textContent = `🎉 תשובה מצוינת!${bonusText}`;
+      } else {
+        state.streak = 0;
+        feedbackBox.classList.add('bg-rose-50', 'border', 'border-rose-300', 'text-rose-950');
+        feedbackTitle.textContent = '💡 לא נורא, בואו נראה איך פותרים:';
+      }
+
+      feedbackExplanation.innerHTML = q.explanation;
+      updateStatsUI();
+      document.getElementById('nextBtnWrap').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('summaryScreen').classList.remove('hidden');
+
+      const total = state.questions.length;
+      document.getElementById('finalScore').textContent = state.score;
+      document.getElementById('finalCorrect').textContent = `${state.correctCount}/${total}`;
+      document.getElementById('finalBestStreak').textContent = `${state.bestStreak} 🔥`;
+
+      const trophy = document.getElementById('trophyEmoji');
+      const msg = document.getElementById('summaryMessage');
+      if (state.correctCount >= 9) {
+        trophy.textContent = '🏆';
+        msg.textContent = 'הישג מדהים! אתם אלופי הכפל והחילוק בשברים!';
+      } else if (state.correctCount >= 6) {
+        trophy.textContent = '🌟';
+        msg.textContent = 'עבודה נהדרת! רואים שאתם שולטים היטב בחומר.';
+      } else {
+        trophy.textContent = '💪';
+        msg.textContent = 'התחלה טובה! שחקו סבב נוסף כדי לשפר את התוצאה.';
+      }
+    }
+  </script>
+</body>
+</html>
