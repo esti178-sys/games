@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>משחקי השפה העברית | בית ספר הראל לוד</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #f0f7ff;
+      --bg-bottom: #ffffff;
+      --card-bg: #ffffff;
+      --primary: #1d4e89;
+      --primary-light: #e6f0fa;
+      --sky: #5aa9e6;
+      --gold: #d4a017;
+      --gold-bg: #fff8e1;
+      --success: #1f8a5b;
+      --success-bg: #e7f6ef;
+      --error: #c83e4d;
+      --error-bg: #fdecef;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe7f3;
+      --shadow: 0 8px 24px rgba(29, 78, 137, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Assistant', 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 60%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+    }
+
+    header {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-eyebrow {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
+
+    .brand h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.gold {
+      background: var(--gold-bg);
+      color: #9a6f00;
+      border: 1px solid #f4df9e;
+    }
+
+    .level-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .level-label {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-left: 4px;
+    }
+
+    .level-btn {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .level-btn:hover {
+      border-color: var(--sky);
+    }
+
+    .level-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .intro-text {
+      text-align: center;
+      margin-bottom: 20px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      text-align: right;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--sky);
+      box-shadow: 0 12px 28px rgba(29, 78, 137, 0.12);
+    }
+
+    .game-card.special {
+      border-color: #ecd07b;
+      background: linear-gradient(180deg, #fffdf5 0%, #ffffff 60%);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .game-card.special .icon-badge {
+      background: var(--gold-bg);
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .type-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .type-badge.new-tag {
+      background: var(--gold-bg);
+      color: #9a6f00;
+    }
+
+    .done-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+      display: none;
+    }
+
+    .game-card h2 {
+      font-size: 1.25rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .game-card p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.45;
+    }
+
+    .card-cta {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--sky);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .game-panel {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .back-btn:hover {
+      background: #d6e6f6;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #eaf1f8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sky), var(--primary));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .question-box {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .question-prompt {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.4;
+    }
+
+    .question-text.visual-question {
+      font-size: 3.1rem;
+      letter-spacing: 6px;
+      line-height: 1.25;
+      margin: 6px 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 560px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .question-text {
+        font-size: 1.3rem;
+      }
+      .question-text.visual-question {
+        font-size: 2.5rem;
+      }
+    }
+
+    .option-btn {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--sky);
+      background: #f3f9ff;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .option-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .feedback-box.correct {
+      background: var(--success-bg);
+      color: #145c3c;
+      border: 1px solid #b8e4cf;
+    }
+
+    .feedback-box.wrong {
+      background: var(--error-bg);
+      color: #8f2330;
+      border: 1px solid #f5c0c6;
+    }
+
+    .next-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .next-btn:hover {
+      background: #163c6b;
+    }
+
+    /* Matching Game Styles */
+    .match-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .match-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-col-title {
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .match-item {
+      background: #f8fbff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--primary);
+    }
+
+    .match-item.word-source {
+      background: #fffdf7;
+      border-color: #f0dfb0;
+    }
+
+    .match-item:hover:not(.matched) {
+      border-color: var(--sky);
+      transform: translateY(-2px);
+    }
+
+    .match-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(29, 78, 137, 0.16);
+    }
+
+    .match-item.matched {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .match-item.shake {
+      border-color: var(--error);
+      background: var(--error-bg);
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Memory Game Styles */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .memory-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .mem-card {
+      background: transparent;
+      height: 112px;
+      perspective: 700px;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .mem-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.42s ease;
+      transform-style: preserve-3d;
+    }
+
+    .mem-card.flipped .mem-card-inner,
+    .mem-card.matched .mem-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .mem-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      border: 2px solid var(--border);
+    }
+
+    .mem-front {
+      background: linear-gradient(135deg, #1d4e89 0%, #3a7bbd 100%);
+      color: #ffffff;
+      font-size: 1.8rem;
+      font-weight: 800;
+      border-color: #1d4e89;
+    }
+
+    .mem-back {
+      background: #ffffff;
+      color: var(--primary);
+      transform: rotateY(180deg);
+      font-weight: 700;
+      font-size: 0.96rem;
+      line-height: 1.3;
+    }
+
+    .mem-back.emoji-face {
+      font-size: 1.1rem;
+      background: #fffdf5;
+      border-color: #f0dfb0;
+    }
+
+    .mem-card.matched .mem-back {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .summary-box {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .summary-emoji {
+      font-size: 3.2rem;
+      margin-bottom: 10px;
+    }
+
+    .summary-box h2 {
+      font-size: 1.6rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .summary-box p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 22px;
+    }
+
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="brand-eyebrow">בית ספר הראל לוד • שבוע השפה העברית</span>
+        <h1>מרחב משחקי השפה העברית</h1>
+      </div>
+      <div class="stats-bar">
+        <div class="pill gold">⭐ ניקוד מצטבר: <span id="totalScore">0</span></div>
+        <div class="pill">🎯 הצלחות: <span id="totalCorrect">0</span></div>
+        <button class="back-btn" onclick="resetAll()" title="איפוס לכיתה הבאה">איפוס לכיתה הבאה</button>
+      </div>
+    </header>
+
+    <main id="menuView">
+      <div class="level-bar">
+        <span class="level-label">בחרו רמת קושי:</span>
+        <button class="level-btn active" data-level="all" onclick="setLevel('all', this)">הכול (ה'–ח')</button>
+        <button class="level-btn" data-level="56" onclick="setLevel('56', this)">כיתות ה'–ו'</button>
+        <button class="level-btn" data-level="78" onclick="setLevel('78', this)">כיתות ז'–ח'</button>
+      </div>
+
+      <p class="intro-text">בחרו משחק והתחילו! במרחב תמצאו <strong>התאמת זוגות</strong>, <strong>משחק זיכרון</strong> ו<strong>משחקי חידון מגוונים</strong>.</p>
+
+      <div class="grid" id="gamesGrid"></div>
+    </main>
+
+    <section id="gameView" class="game-panel hidden">
+      <div class="panel-header">
+        <button class="back-btn" onclick="showMenu()">→ חזרה לתפריט המשחקים</button>
+        <div class="pill" id="gameTitlePill"></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- Quiz Area -->
+      <div id="questionArea" class="hidden">
+        <div class="question-meta">
+          <span id="questionCounter">שאלה 1 מתוך 8</span>
+          <span id="levelBadge"></span>
+        </div>
+
+        <div class="question-box">
+          <div class="question-prompt" id="questionPrompt"></div>
+          <div class="question-text" id="questionText"></div>
+        </div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <div id="feedbackBox" class="feedback-box hidden"></div>
+        <button id="nextBtn" class="next-btn hidden" onclick="nextQuestion()">לשאלה הבאה ←</button>
+      </div>
+
+      <!-- Matching Area -->
+      <div id="matchingArea" class="hidden">
+        <div class="question-meta">
+          <span id="matchCounter">התאמות נכונות: 0 מתוך 6</span>
+          <span id="matchLevelBadge"></span>
+        </div>
+        <div id="matchFeedback" class="feedback-box hidden"></div>
+        <div class="match-columns">
+          <div class="match-col">
+            <div class="match-col-title" id="matchLeftTitle">המילה</div>
+            <div id="matchColLeft" class="match-col"></div>
+          </div>
+          <div class="match-col">
+            <div class="match-col-title" id="matchRightTitle">ההפך / המילה הנרדפת</div>
+            <div id="matchColRight" class="match-col"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memory Area -->
+      <div id="memoryArea" class="hidden">
+        <div class="question-meta">
+          <span id="memoryCounter">זוגות שנמצאו: 0 מתוך 6</span>
+          <span id="memoryMoves">ניסיונות: 0</span>
+        </div>
+        <div id="memoryFeedback" class="feedback-box hidden"></div>
+        <div id="memoryGrid" class="memory-grid"></div>
+      </div>
+
+      <!-- Summary Area -->
+      <div id="summaryArea" class="summary-box hidden">
+        <div class="summary-emoji" id="summaryEmoji">🏆</div>
+        <h2 id="summaryTitle">כל הכבוד!</h2>
+        <p id="summaryText"></p>
+        <div class="summary-actions">
+          <button class="btn-secondary" onclick="restartCurrentGame()">שחקו שוב</button>
+          <button class="btn-primary" onclick="showMenu()">בחירת משחק נוסף</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      תחנה 5 – עבודה עצמאית בשפה העברית | מותאם לכיתות ה'–ח'
+    </footer>
+  </div>
+
+  <script>
+    const WORD_MATCH_PAIRS = [
+      { id: 'w1', lvl: '56', a: 'עצום', b: 'כביר (נרדפת)', exp: 'עצום וכביר הן מילים נרדפות.' },
+      { id: 'w2', lvl: '56', a: 'אמיץ', b: 'נועז (נרדפת)', exp: 'אמיץ ונועז הן מילים נרדפות.' },
+      { id: 'w3', lvl: '56', a: 'בהיר', b: 'צלול (נרדפת)', exp: 'בהיר וצלול הן מילים נרדפות.' },
+      { id: 'w4', lvl: '56', a: 'שפע', b: 'מחסור (הפך)', exp: 'מחסור הוא ההפך משפע.' },
+      { id: 'w5', lvl: '56', a: 'סמוי', b: 'גלוי (הפך)', exp: 'גלוי הוא ההפך מסמוי.' },
+      { id: 'w6', lvl: '56', a: 'נדיב', b: 'קמצן (הפך)', exp: 'קמצן הוא ההפך מנדיב.' },
+      { id: 'w7', lvl: '78', a: 'תמיהה', b: 'פליאה (נרדפת)', exp: 'תמיהה ופליאה הן מילים נרדפות.' },
+      { id: 'w8', lvl: '78', a: 'רהוט', b: 'קולח (נרדפת)', exp: 'רהוט וקולח הן מילים נרדפות.' },
+      { id: 'w9', lvl: '78', a: 'ארעי', b: 'זמני (נרדפת)', exp: 'ארעי וזמני הן מילים נרדפות.' },
+      { id: 'w10', lvl: '78', a: 'עיקרי', b: 'משני (הפך)', exp: 'משני הוא ההפך מעיקרי.' },
+      { id: 'w11', lvl: '78', a: 'אחידות', b: 'גיוון (הפך)', exp: 'גיוון הוא ההפך מאחידות.' },
+      { id: 'w12', lvl: '78', a: 'נדיר', b: 'נפוץ (הפך)', exp: 'נפוץ הוא ההפך מנדיר.' }
+    ];
+
+    const MEMORY_PAIRS = [
+      { id: 'm1', lvl: '56', a: "פיג'מה 😴", b: 'נמנמת', exp: "החלופה העברית לפיג'מה." },
+      { id: 'm2', lvl: '56', a: 'ספוילר 🤫', b: 'קלקלן', exp: 'החלופה העברית לספוילר.' },
+      { id: 'm3', lvl: '56', a: "אימוג'י 😊", b: 'רגשון', exp: "החלופה העברית לאימוג'י." },
+      { id: 'm4', lvl: '56', a: 'חבל קפיצה 🪢', b: 'דלגית', exp: 'המילה העברית לחבל קפיצה.' },
+      { id: 'm5', lvl: '56', a: 'אייקון 📱', b: 'צלמית', exp: 'המילה העברית לאייקון (סמל גרפי).' },
+      { id: 'm6', lvl: '56', a: 'שפע ✨', b: 'מחסור (הפך)', exp: 'מחסור הוא ההפך משפע.' },
+      { id: 'm7', lvl: '78', a: 'פודקאסט 🎧', b: 'הסכת', exp: 'החלופה העברית לפודקאסט.' },
+      { id: 'm8', lvl: '78', a: 'אפליקציה 📲', b: 'יישומון', exp: 'החלופה העברית לאפליקציה.' },
+      { id: 'm9', lvl: '78', a: "גאדג'ט ⚙️", b: 'שימושון', exp: "החלופה העברית לגאדג'ט." },
+      { id: 'm10', lvl: '78', a: 'שטרודל @', b: 'כרוכית', exp: 'המילה העברית לסמל @.' },
+      { id: 'm11', lvl: '78', a: 'מרקר 🖍️', b: 'מצבע', exp: 'המילה העברית לטוש מדגיש.' },
+      { id: 'm12', lvl: '78', a: 'ארעי ⏳', b: 'זמני (נרדף)', exp: 'ארעי וזמני הן מילים נרדפות.' }
+    ];
+
+    const GAMES = [
+      {
+        id: 'match-words',
+        type: 'match',
+        special: true,
+        typeLabel: 'התאמת זוגות',
+        title: 'נרדפות והפכים בזוגות',
+        icon: '🔗',
+        desc: 'התאימו בין כל מילה בעמודה הימנית למילה הנרדפת או להפך שלה בעמודה השמאלית.'
+      },
+      {
+        id: 'memory-cards',
+        type: 'memory',
+        special: true,
+        typeLabel: 'משחק זיכרון',
+        title: 'משחק זיכרון לשוני',
+        icon: '🃏',
+        desc: 'הפכו קלפים ומצאו את הזוגות המתאימים: מילה לועזית מול חלופה עברית, הפכים ונרדפות.'
+      },
+      {
+        id: 'visual-idioms',
+        type: 'quiz',
+        special: true,
+        typeLabel: 'חידון חזותי',
+        title: 'תמונה וביטוי',
+        icon: '🖼️',
+        desc: 'התבוננו ברמז המצויר (אימוג\'י) ובחרו את הביטוי או הניב הנכון מתוך 4 אפשרויות.',
+        questions: [
+          { lvl: '56', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '🧊🔨', opts: ['לשבור את הקרח', 'לעשות מזבוב פיל', 'על קצה המזלג', 'ישב בחיבוק ידיים'], a: 0, exp: 'לשבור את הקרח = להפיג את המתח והמבוכה בתחילת היכרות או שיחה.' },
+          { lvl: '56', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '🪰➡️🐘', opts: ['לעשות מזבוב פיל', 'פיל בחנות חרסינה', 'הראש שלו בעננים', 'לשבור את הקרח'], a: 0, exp: 'לעשות מזבוב פיל = להגזים ולהפוך עניין קטן לדרמה גדולה.' },
+          { lvl: '56', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '🍴✨', opts: ['על קצה המזלג', 'לשבור את הקרח', 'הראש שלו בעננים', 'לעשות מזבוב פיל'], a: 0, exp: 'על קצה המזלג = להסביר בקצרה ובלי להיכנס לפרטים רבים.' },
+          { lvl: '56', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '👦☁️', opts: ['הראש שלו בעננים', 'להיות על הגל', 'לשבור את הקרח', 'טמן את ראשו בחול'], a: 0, exp: 'הראש שלו בעננים = חולם בהקיץ ואינו מרוכז במתרחש.' },
+          { lvl: '56', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '🏄🌊', opts: ['להיות על הגל', 'הראש שלו בעננים', 'על קצה המזלג', 'חצה את הקו האדום'], a: 0, exp: 'להיות על הגל = להצליח בגדול כשהכול הולך בקלות.' },
+          { lvl: '78', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '🐘🏺', opts: ['פיל בחנות חרסינה', 'לעשות מזבוב פיל', 'בין הפטיש לסדן', 'טמן את ראשו בחול'], a: 0, exp: 'פיל בחנות חרסינה = אדם מגושם שעושה נזק במקום עדין.' },
+          { lvl: '78', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '🙈🏖️', opts: ['טמן את ראשו בחול', 'חצה את הקו האדום', 'הראש שלו בעננים', 'נכנס לנעליים שלו'], a: 0, exp: 'טמן את ראשו בחול = התעלם מבעיה קיימת בתקווה שתיעלם מעצמה.' },
+          { lvl: '78', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '🔨⚖️', opts: ['בין הפטיש לסדן', 'לשבור את הקרח', 'פיל בחנות חרסינה', 'הקדים תרופה למכה'], a: 0, exp: 'בין הפטיש לסדן = במצב קשה שבו כל בחירה עלולה לגרום נזק.' },
+          { lvl: '78', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '🚶🛑', opts: ['חצה את הקו האדום', 'נכנס לנעליים שלו', 'להיות על הגל', 'בין הפטיש לסדן'], a: 0, exp: 'חצה את הקו האדום = עבר את הגבול המותר ופעל בצורה לא מקובלת.' },
+          { lvl: '78', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '💊⏱️', opts: ['הקדים תרופה למכה', 'חצה את הקו האדום', 'טמן את ראשו בחול', 'פיל בחנות חרסינה'], a: 0, exp: 'הקדים תרופה למכה = פעל מראש כדי למנוע בעיה עוד לפני שקרתה.' },
+          { lvl: '78', isVisual: true, p: 'איזה ביטוי מתאר את התמונה?', q: '👣👟', opts: ['נכנס לנעליים שלו', 'להיות על הגל', 'הקדים תרופה למכה', 'פיל בחנות חרסינה'], a: 0, exp: 'נכנס לנעליים שלו = מילא את מקומו או תפקידו של אדם אחר.' }
+        ]
+      },
+      {
+        id: 'synonyms',
+        type: 'quiz',
+        typeLabel: 'חידון',
+        title: 'מילים נרדפות',
+        icon: '📚',
+        desc: 'מצאו את המילה שמשמעותה דומה ביותר למילה הנתונה.',
+        questions: [
+          { lvl: '56', p: 'מהי המילה הנרדפת למילה:', q: 'עצום', opts: ['כביר', 'זעיר', 'רפה', 'דל'], a: 0, exp: 'עצום וכביר שניהם מתארים משהו גדול מאוד.' },
+          { lvl: '56', p: 'מהי המילה הנרדפת למילה:', q: 'אמיץ', opts: ['חששן', 'נועז', 'אדיש', 'מהוסס'], a: 1, exp: 'אמיץ ונועז מתארים מי שאינו מפחד להתמודד.' },
+          { lvl: '56', p: 'מהי המילה הנרדפת למילה:', q: 'בהיר', opts: ['עכור', 'צלול', 'אפל', 'סבוך'], a: 1, exp: 'בהיר וצלול מתארים משהו שקוף, נקי או ברור.' },
+          { lvl: '56', p: 'מהי המילה הנרדפת למילה:', q: 'לשגות', opts: ['לטעות', 'להצליח', 'לתקן', 'לזכור'], a: 0, exp: 'לשגות פירושו לטעות.' },
+          { lvl: '56', p: 'מהי המילה הנרדפת למילה:', q: 'דממה', opts: ['מהומה', 'שקט', 'המולה', 'שאון'], a: 1, exp: 'דממה ושקט מציינים היעדר רעש.' },
+          { lvl: '78', p: 'מהי המילה הנרדפת למילה:', q: 'תמיהה', opts: ['פליאה', 'אכזבה', 'עייפות', 'הסכמה'], a: 0, exp: 'תמיהה ופליאה מתארות הפתעה ושאלה פנימית.' },
+          { lvl: '78', p: 'מהי המילה הנרדפת למילה:', q: 'רהוט', opts: ['מגומגם', 'קולח', 'קטוע', 'עמום'], a: 1, exp: 'דיבור רהוט הוא דיבור קולח, ברור ומדויק.' },
+          { lvl: '78', p: 'מהי המילה הנרדפת למילה:', q: 'ארעי', opts: ['קבוע', 'זמני', 'נצחי', 'יציב'], a: 1, exp: 'ארעי פירושו זמני, לא קבוע.' },
+          { lvl: '78', p: 'מהי המילה הנרדפת למילה:', q: 'כמיהה', opts: ['געגוע עז', 'סלידה', 'אדישות', 'פחד'], a: 0, exp: 'כמיהה היא רצון חזק או געגוע עמוק.' },
+          { lvl: '78', p: 'מהי המילה הנרדפת למילה:', q: 'תכלית', opts: ['סיבה מיותרת', 'מטרה', 'טעות', 'זיכרון'], a: 1, exp: 'תכלית פירושה מטרה או ייעוד.' }
+        ]
+      },
+      {
+        id: 'antonyms',
+        type: 'quiz',
+        typeLabel: 'חידון',
+        title: 'הפכים בזמן',
+        icon: '⚖️',
+        desc: 'זהו במהירות את המילה ההפוכה במשמעותה.',
+        questions: [
+          { lvl: '56', p: 'מהו ההפך מהמילה:', q: 'שפע', opts: ['מחסור', 'ברכה', 'רווחה', 'עושר'], a: 0, exp: 'ההפך משפע (הרבה) הוא מחסור.' },
+          { lvl: '56', p: 'מהו ההפך מהמילה:', q: 'סמוי', opts: ['נסתר', 'גלוי', 'חבוי', 'אבוד'], a: 1, exp: 'סמוי = נסתר, וההפך הוא גלוי.' },
+          { lvl: '56', p: 'מהו ההפך מהמילה:', q: 'נדיב', opts: ['קמצן', 'טוב לב', 'עשיר', 'סבלני'], a: 0, exp: 'ההפך מנדיב הוא קמצן (או כילי).' },
+          { lvl: '56', p: 'מהו ההפך מהמילה:', q: 'פומבי', opts: ['רשמי', 'פרטי', 'ציבורי', 'כללי'], a: 1, exp: 'פומבי = מול כולם; פרטי = אישי או שאינו ציבורי.' },
+          { lvl: '78', p: 'מהו ההפך מהמילה:', q: 'עיקרי', opts: ['משני', 'מרכזי', 'מהותי', 'חיוני'], a: 0, exp: 'עיקרי = מרכזי וחשוב; משני = שולי ופחות חשוב.' },
+          { lvl: '78', p: 'מהו ההפך מהמילה:', q: 'אחידות', opts: ['גיוון', 'שוויון', 'דמיון', 'סדר'], a: 0, exp: 'ההפך מאחידות (הכול אותו דבר) הוא גיוון.' },
+          { lvl: '78', p: 'מהו ההפך מהמילה:', q: 'להאדיר', opts: ['לגמד', 'לפאר', 'לרומם', 'לשבח'], a: 0, exp: 'להאדיר = להגדיל ולהעצים; לגמד = להקטין.' },
+          { lvl: '78', p: 'מהו ההפך מהמילה:', q: 'נדיר', opts: ['נפוץ', 'יקר', 'מיוחד', 'בודד'], a: 0, exp: 'נדיר = שקורה או נמצא לעיתים רחוקות; ההפך הוא נפוץ (או שכיח).' }
+        ]
+      },
+      {
+        id: 'idioms',
+        type: 'quiz',
+        typeLabel: 'חידון',
+        title: 'ביטויים וניבים',
+        icon: '💬',
+        desc: 'התאימו כל ניב או ביטוי לפירוש המתאים שלו.',
+        questions: [
+          { lvl: '56', p: 'מה פירוש הביטוי:', q: 'לשבור את הקרח', opts: ['להפיג מתח ומבוכה', 'לכעוס על חבר', 'לשחק בחוץ', 'לשבור משהו חשוב'], a: 0, exp: 'לשבור את הקרח = ליצור אווירה נעימה ומשוחררת בתחילת היכרות.' },
+          { lvl: '56', p: 'מה פירוש הביטוי:', q: 'לעשות מזבוב פיל', opts: ['להגזים ולנפח בעיה קטנה', 'להיות אמיץ מאוד', 'לאהוב בעלי חיים', 'לפתור חידה קשה'], a: 0, exp: 'משמעות הניב היא להפוך דבר קטן לדרמה גדולה.' },
+          { lvl: '56', p: 'מה פירוש הביטוי:', q: 'על קצה המזלג', opts: ['בתיאבון רב', 'בקצרה ובלי פרטים רבים', 'בזהירות מרובה', 'בזמן הארוחה'], a: 1, exp: 'להסביר על קצה המזלג = להסביר ממש בקיצור.' },
+          { lvl: '56', p: 'מה פירוש הביטוי:', q: 'ישב בחיבוק ידיים', opts: ['היה חברותי במיוחד', 'לא עשה כלום', 'עבד קשה מאוד', 'עזר לחברים'], a: 1, exp: 'לשבת בחיבוק ידיים = להישאר חסר מעש בזמן שאחרים פועלים.' },
+          { lvl: '78', p: 'מה פירוש הביטוי:', q: 'בין הפטיש לסדן', opts: ['במצב שבו כל בחירה קשה', 'בעבודה במפעל', 'בזמן ויכוח סוער', 'בתחילת פרויקט חדש'], a: 0, exp: 'בין הפטיש לסדן = במצב לחוץ שבו כל אפשרות עלולה לגרום נזק.' },
+          { lvl: '78', p: 'מה פירוש הביטוי:', q: 'עקב אכילס', opts: ['היתרון הכי גדול', 'נקודת תורפה או חולשה', 'צעד ראשון להצלחה', 'תוכנית גיבוי'], a: 1, exp: 'עקב אכילס הוא החולשה המרכזית של אדם או מערכת.' },
+          { lvl: '78', p: 'מה פירוש הביטוי:', q: 'תפסת מרובה – לא תפסת', opts: ['מי שמנסה לעשות הכול יחד נכשל', 'כדאי להחזיק הרבה דברים', 'עדיף לעבוד בקבוצות', 'המהירות תמיד מנצחת'], a: 0, exp: 'הפתגם מלמד שכדאי להתמקד במשימה אחת או שתיים כדי להצליח.' },
+          { lvl: '78', p: 'מה פירוש הביטוי:', q: 'הקדים תרופה למכה', opts: ['ביקר אצל הרופא', 'פתר בעיה עוד לפני שנוצרה', 'נפגע בטעות', 'חזר על אותה טעות'], a: 1, exp: 'להקדים תרופה למכה = להיערך מראש כדי למנוע תקלה.' },
+          { lvl: '78', p: 'מה פירוש הביטוי:', q: 'יצא המרצע מן השק', opts: ['הסוד התגלה לבסוף', 'הטיול בוטל', 'השק נקרע בשוק', 'השיעור הסתיים'], a: 0, exp: 'יצא המרצע מן השק = נחשף סוד שהוסתר זמן רב.' }
+        ]
+      },
+      {
+        id: 'riddles',
+        type: 'quiz',
+        typeLabel: 'חידון',
+        title: 'חידות לשוניות',
+        icon: '🧩',
+        desc: 'פתרו חידות הגדרה, שורשים ומילים מסתתרות.',
+        questions: [
+          { lvl: '56', p: 'פתרו את החידה:', q: 'מה נשבר ברגע שאומרים את שמו?', opts: ['השקט', 'החלון', 'הצלחת', 'הכוס'], a: 0, exp: 'ברגע שאומרים את המילה "שקט" – השקט נשבר!' },
+          { lvl: '56', p: 'פתרו את החידה:', q: 'מה תמיד הולך קדימה, ולעולם לא חוזר אחורה?', opts: ['הזמן', 'הנהר', 'הרכבת', 'השמש'], a: 0, exp: 'הזמן נע תמיד קדימה ואינו יכול לחזור אחורה.' },
+          { lvl: '56', p: 'פתרו את החידה:', q: 'איזו מילה נשארת זהה גם כשקוראים אותה מהסוף להתחלה?', opts: ['אבא', 'ילד', 'בית', 'ספר'], a: 0, exp: 'אבא היא פלינדרום – נקראת זהה משני הכיוונים.' },
+          { lvl: '56', p: 'פתרו את החידה:', q: 'איזה שורש משותף למילים: ספרייה, סיפור, מספר, סופר?', opts: ['ס.פ.ר', 'כ.ת.ב', 'ק.ר.א', 'ל.מ.ד'], a: 0, exp: 'כל המילים הללו שייכות למשפחת המילים של השורש ס.פ.ר.' },
+          { lvl: '78', p: 'פתרו את החידה:', q: 'איזו מילה תנ"כית נוצרה מחיבור של "שן" ו-"הב" (פיל)?', opts: ['שנהב', 'חטפיל', 'שינון', 'שן-פיל'], a: 0, exp: 'שנהב היא הלחם בסיסים עתיק של "שן" ו"הב" (פיל).' },
+          { lvl: '78', p: 'פתרו את החידה:', q: 'איזה שורש משותף למילים: מלך, מלכה, ממלכה, המלכה?', opts: ['מ.ל.ך', 'כ.ת.ר', 'ש.ל.ט', 'ע.מ.ד'], a: 0, exp: 'לכל המילים האלה משותף השורש מ.ל.ך.' },
+          { lvl: '78', p: 'פתרו את החידה:', q: 'ככל שתיקחו ממני יותר, כך אגדל יותר. מי אני?', opts: ['בור', 'הר', 'כסף', 'זמן'], a: 0, exp: 'ככל שמוציאים יותר חול מבור – הבור גדל!' },
+          { lvl: '78', p: 'פתרו את החידה:', q: 'איזו מילה עברית היא פלינדרום (נקראת זהה מהתחלה ומהסוף)?', opts: ['שמש', 'רוח', 'ברק', 'ענן'], a: 0, exp: 'המילה "שמש" נקראת אותו דבר גם מימין לשמאל וגם משמאל לימין.' }
+        ]
+      },
+      {
+        id: 'academy',
+        type: 'quiz',
+        typeLabel: 'חידון',
+        title: 'עברית במקום לועזית',
+        icon: '🇮🇱',
+        desc: 'איך אומרים בעברית תקנית מילים לועזיות מהיומיום?',
+        questions: [
+          { lvl: '56', p: 'מהי החלופה העברית למונח:', q: "פיג'מה", opts: ['נמנמת', 'רדומית', 'לילונית', 'שנתון'], a: 0, exp: "האקדמיה ללשון העברית חידשה את המילה \"נמנמת\" לפיג'מה." },
+          { lvl: '56', p: 'מהי החלופה העברית למונח:', q: 'ספוילר', opts: ['קלקלן', 'מגלן', 'סודון', 'הורסן'], a: 0, exp: 'ספוילר בעברית הוא "קלקלן" (מלשון קלקול ההנאה).' },
+          { lvl: '56', p: 'מהי החלופה העברית למונח:', q: "אימוג'י", opts: ['רגשון', 'סמלון', 'חייכון', 'פרצופון'], a: 0, exp: "החלופה העברית הרשמית לאימוג'י היא \"רגשון\"." },
+          { lvl: '56', p: 'מהי החלופה העברית למונח:', q: 'חבל קפיצה', opts: ['דלגית', 'קפצית', 'חבלון', 'נתרית'], a: 0, exp: 'חבל קפיצה נקרא בעברית "דלגית".' },
+          { lvl: '56', p: 'מהי החלופה העברית למונח:', q: 'אייקון (סמל גרפי)', opts: ['צלמית', 'עצמון', 'שיקופית', 'תמונית'], a: 0, exp: 'האקדמיה ללשון העברית קבעה את המילה "צלמית" עבור אייקון (סמלון גרפי).' },
+          { lvl: '78', p: 'מהי החלופה העברית למונח:', q: 'פודקאסט', opts: ['הסכת', 'שידורית', 'קולון', 'ממסר'], a: 0, exp: 'פודקאסט בעברית נקרא "הסכת" (מלשון להסכית – להקשיב).' },
+          { lvl: '78', p: 'מהי החלופה העברית למונח:', q: "גאדג'ט", opts: ['שימושון', 'חכמון', 'פטנטון', 'מכשירון'], a: 0, exp: "החלופה העברית לגאדג'ט היא \"שימושון\"." },
+          { lvl: '78', p: 'מהי החלופה העברית למונח:', q: 'אפליקציה', opts: ['יישומון', 'קישורית', 'מרשתת', 'תוכנית'], a: 0, exp: 'אפליקציה בעברית נקראת "יישומון".' },
+          { lvl: '78', p: 'מהי החלופה העברית לסמל:', q: '@ (שטרודל)', opts: ['כרוכית', 'ספירלה', 'מסרון', 'עוגית'], a: 0, exp: 'כרוכית היא המילה העברית לשטרודל (בגלל צורתו).' },
+          { lvl: '78', p: 'מהי החלופה העברית למונח:', q: 'מרקר (טוש מדגיש)', opts: ['מצבע', 'מדגשון', 'צבענית', 'שרבוטון'], a: 0, exp: 'טוש מדגיש נקרא בעברית "מצבע".' }
+        ]
+      },
+      {
+        id: 'corrections',
+        type: 'quiz',
+        typeLabel: 'חידון',
+        title: 'תיקון טעות',
+        icon: '🔍',
+        desc: 'מצאו את הניסוח התקני למשפטים נפוצים מהיומיום.',
+        questions: [
+          { lvl: '56', p: 'איזה משפט כתוב בעברית תקנית?', opts: ['מחר אני אבדוק את המבחנים', 'מחר אני יבדוק את המבחנים', 'מחר יבדוק את המבחנים', "מחר אנ'יבדוק את המבחנים"], a: 0, exp: "גוף ראשון עתיד (\"אני\") מתחיל תמיד באות א': אני אבדוק." },
+          { lvl: '56', p: 'איזה ביטוי תקני?', opts: ['שני מפתחות', 'שתי מפתחות', 'שתים מפתחות', 'שני מפתח'], a: 0, exp: 'מפתח הוא שם עצם בזכר, ולכן אומרים "שני מפתחות".' },
+          { lvl: '56', p: 'איזה משפט תקני?', opts: ['יש לי חמש שחקניות בקבוצה', 'יש לי חמישה שחקניות בקבוצה', 'יש לי חמש שחקנים בקבוצה', 'יש לי חמישה שחקנות בקבוצה'], a: 0, exp: 'שחקנית היא נקבה, ולכן המספר הנכון הוא "חמש שחקניות".' },
+          { lvl: '56', p: 'איזה משפט תקני?', opts: ['רציתי לומר לכם תודה', 'רציתי להגיד לכם תודה', 'רציתי לומור לכם תודה', 'רציתי להגיד תודה אליכם'], a: 0, exp: 'בסגנון תקני ורשמי מעדיפים את הצורה "לומר" על פני "להגיד".' },
+          { lvl: '78', p: 'איזה ביטוי תקני?', opts: ['המעליות אינן פועלות', 'המעליות לא עובדות', 'המעלית לא עובדת אף פעם', 'המעליות עובדות לא'], a: 0, exp: 'מכשירים ומכונות "פועלים", ואילו בני אדם "עובדים".' },
+          { lvl: '78', p: 'איזה משפט תקני?', opts: ['קניתי פיצה משפחתית ב-45 שקלים', 'קניתי פיצה משפחתי ב-45 שקל', 'קניתי פיצה משפחתית ב-45 שקל', 'קניתי מגש משפחתי ב-45 שקל'], a: 0, exp: 'הפיצה היא משפחתית (נקבה), ומעל המספר 10 אומרים "שקלים" ברבים.' },
+          { lvl: '78', p: 'איזה ביטוי תקני?', opts: ['עמכם הסליחה', 'איתכם הסליחה', 'בכם הסליחה', 'לכם הסליחה'], a: 0, exp: 'הצירוף התקני הוא "עמכם הסליחה".' },
+          { lvl: '78', p: 'איזה משפט תקני?', opts: ['עלינו לקומה השלישית', 'עלינו לקומה שלוש', 'עלינו לקומה שלישי', 'עלינו לקומה שלושה'], a: 0, exp: 'לציון קומה משתמשים במספר סידורי: קומה שלישית או הקומה השלישית.' }
+        ]
+      }
+    ];
+
+    let state = {
+      level: 'all',
+      totalScore: 0,
+      totalCorrect: 0,
+      completedGames: {},
+      currentGame: null,
+      activeQuestions: [],
+      qIndex: 0,
+      gameScore: 0,
+      gameCorrect: 0,
+      // matching
+      matchPairs: [],
+      matchSelectedLeft: null,
+      matchSelectedRight: null,
+      matchedCount: 0,
+      // memory
+      memDeck: [],
+      memFlipped: [],
+      memLock: false,
+      memMatchedPairs: 0,
+      memTotalPairs: 0,
+      memMoves: 0
+    };
+
+    function shuffle(arr) {
+      return arr
+        .map(v => ({ v, sort: Math.random() }))
+        .sort((a, b) => a.sort - b.sort)
+        .map(({ v }) => v);
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('gamesGrid');
+      grid.innerHTML = '';
+      GAMES.forEach(g => {
+        const card = document.createElement('button');
+        card.className = 'game-card' + (g.special ? ' special' : '');
+        card.type = 'button';
+        card.onclick = () => startGame(g.id);
+        const isDone = state.completedGames[g.id];
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="icon-badge">${g.icon}</div>
+              <div class="badge-group">
+                <span class="type-badge ${g.special ? 'new-tag' : ''}">${g.typeLabel}</span>
+                <span class="done-badge" style="display:${isDone ? 'inline-block' : 'none'}">הושלם ✓</span>
+              </div>
+            </div>
+            <h2 style="margin-top:12px;">${g.title}</h2>
+            <p style="margin-top:6px;">${g.desc}</p>
+          </div>
+          <div class="card-cta">להתחלת המשחק ←</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function setLevel(lvl, btn) {
+      state.level = lvl;
+      document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function hideAllAreas() {
+      document.getElementById('questionArea').classList.add('hidden');
+      document.getElementById('matchingArea').classList.add('hidden');
+      document.getElementById('memoryArea').classList.add('hidden');
+      document.getElementById('summaryArea').classList.add('hidden');
+    }
+
+    function startGame(gameId) {
+      const game = GAMES.find(g => g.id === gameId);
+      state.currentGame = game;
+      state.gameScore = 0;
+      state.gameCorrect = 0;
+
+      document.getElementById('menuView').classList.add('hidden');
+      document.getElementById('gameView').classList.remove('hidden');
+      hideAllAreas();
+      document.getElementById('gameTitlePill').textContent = `${game.icon} ${game.title}`;
+      document.getElementById('progressFill').style.width = '0%';
+
+      if (game.type === 'quiz') {
+        startQuiz(game);
+      } else if (game.type === 'match') {
+        startMatching();
+      } else if (game.type === 'memory') {
+        startMemory();
+      }
+    }
+
+    /* ---------- QUIZ ---------- */
+    function startQuiz(game) {
+      let pool = game.questions;
+      if (state.level !== 'all') {
+        pool = pool.filter(q => q.lvl === state.level);
+      }
+      state.activeQuestions = shuffle(pool);
+      state.qIndex = 0;
+      document.getElementById('questionArea').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = state.activeQuestions[state.qIndex];
+      const total = state.activeQuestions.length;
+      document.getElementById('questionCounter').textContent = `שאלה ${state.qIndex + 1} מתוך ${total}`;
+      document.getElementById('levelBadge').textContent = q.lvl === '56' ? "רמת ה'–ו'" : "רמת ז'–ח'";
+      document.getElementById('progressFill').style.width = `${(state.qIndex / total) * 100}%`;
+      document.getElementById('questionPrompt').textContent = q.p;
+
+      const qTextEl = document.getElementById('questionText');
+      qTextEl.textContent = q.q;
+      qTextEl.className = q.isVisual ? 'question-text visual-question' : 'question-text';
+
+      const feedback = document.getElementById('feedbackBox');
+      feedback.className = 'feedback-box hidden';
+      document.getElementById('nextBtn').classList.add('hidden');
+
+      const correctText = q.opts[q.a];
+      const shuffledOpts = shuffle([...q.opts]);
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      shuffledOpts.forEach(optText => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.type = 'button';
+        btn.textContent = optText;
+        btn.onclick = () => selectAnswer(btn, optText === correctText, correctText, q.exp);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(clickedBtn, isCorrect, correctText, exp) {
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === correctText) {
+          b.classList.add('correct');
+        }
+      });
+
+      const feedback = document.getElementById('feedbackBox');
+      feedback.classList.remove('hidden');
+
+      if (isCorrect) {
+        state.totalScore += 10;
+        state.totalCorrect += 1;
+        state.gameScore += 10;
+        state.gameCorrect += 1;
+        feedback.className = 'feedback-box correct';
+        feedback.textContent = `מעולה! תשובה נכונה (+10 נקודות). ${exp}`;
+      } else {
+        clickedBtn.classList.add('wrong');
+        feedback.className = 'feedback-box wrong';
+        feedback.textContent = `לא בדיוק. התשובה הנכונה היא "${correctText}". ${exp}`;
+      }
+
+      updateHeader();
+      document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      state.qIndex += 1;
+      if (state.qIndex >= state.activeQuestions.length) {
+        finishQuiz();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function finishQuiz() {
+      state.completedGames[state.currentGame.id] = true;
+      document.getElementById('progressFill').style.width = '100%';
+      hideAllAreas();
+      document.getElementById('summaryArea').classList.remove('hidden');
+
+      const total = state.activeQuestions.length;
+      const pct = Math.round((state.gameCorrect / total) * 100);
+      document.getElementById('summaryEmoji').textContent = pct >= 80 ? '🏆' : pct >= 50 ? '👏' : '💪';
+      document.getElementById('summaryTitle').textContent = pct >= 80 ? 'אלופי השפה העברית!' : pct >= 50 ? 'יופי של עבודה!' : 'כל הכבוד על הניסיון!';
+      document.getElementById('summaryText').textContent = `עניתם נכון על ${state.gameCorrect} מתוך ${total} שאלות וצברתם ${state.gameScore} נקודות במשחק "${state.currentGame.title}".`;
+    }
+
+    /* ---------- MATCHING (SYNONYMS & ANTONYMS) ---------- */
+    function startMatching() {
+      let pool = WORD_MATCH_PAIRS;
+      if (state.level !== 'all') {
+        pool = pool.filter(p => p.lvl === state.level);
+      }
+      state.matchPairs = shuffle(pool).slice(0, 6);
+      state.matchSelectedLeft = null;
+      state.matchSelectedRight = null;
+      state.matchedCount = 0;
+
+      document.getElementById('matchingArea').classList.remove('hidden');
+      document.getElementById('matchFeedback').className = 'feedback-box hidden';
+      document.getElementById('matchLeftTitle').textContent = 'המילה';
+      document.getElementById('matchRightTitle').textContent = 'המילה הנרדפת / ההפך';
+      document.getElementById('matchLevelBadge').textContent =
+        state.level === '56' ? "רמת ה'–ו'" : state.level === '78' ? "רמת ז'–ח'" : "רמת ה'–ח'";
+      updateMatchCounter();
+
+      const leftCol = document.getElementById('matchColLeft');
+      const rightCol = document.getElementById('matchColRight');
+      leftCol.innerHTML = '';
+      rightCol.innerHTML = '';
+
+      shuffle([...state.matchPairs]).forEach(pair => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'match-item word-source';
+        el.dataset.id = pair.id;
+        el.textContent = pair.a;
+        el.onclick = () => selectMatchItem('left', el);
+        leftCol.appendChild(el);
+      });
+
+      shuffle([...state.matchPairs]).forEach(pair => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'match-item';
+        el.dataset.id = pair.id;
+        el.textContent = pair.b;
+        el.onclick = () => selectMatchItem('right', el);
+        rightCol.appendChild(el);
+      });
+    }
+
+    function updateMatchCounter() {
+      const total = state.matchPairs.length;
+      document.getElementById('matchCounter').textContent = `התאמות נכונות: ${state.matchedCount} מתוך ${total}`;
+      document.getElementById('progressFill').style.width = `${(state.matchedCount / total) * 100}%`;
+    }
+
+    function selectMatchItem(side, el) {
+      if (el.classList.contains('matched')) return;
+
+      if (side === 'left') {
+        if (state.matchSelectedLeft) state.matchSelectedLeft.classList.remove('selected');
+        state.matchSelectedLeft = el;
+      } else {
+        if (state.matchSelectedRight) state.matchSelectedRight.classList.remove('selected');
+        state.matchSelectedRight = el;
+      }
+      el.classList.add('selected');
+
+      if (state.matchSelectedLeft && state.matchSelectedRight) {
+        checkMatchPair();
+      }
+    }
+
+    function checkMatchPair() {
+      const left = state.matchSelectedLeft;
+      const right = state.matchSelectedRight;
+      const fb = document.getElementById('matchFeedback');
+      fb.classList.remove('hidden');
+
+      if (left.dataset.id === right.dataset.id) {
+        const pair = state.matchPairs.find(p => p.id === left.dataset.id);
+        left.classList.remove('selected');
+        right.classList.remove('selected');
+        left.classList.add('matched');
+        right.classList.add('matched');
+        state.matchedCount += 1;
+        state.totalScore += 10;
+        state.totalCorrect += 1;
+        state.gameScore += 10;
+        state.gameCorrect += 1;
+        fb.className = 'feedback-box correct';
+        fb.textContent = `מצוין! "${pair.a}" ↔ "${pair.b}" — ${pair.exp} (+10 נקודות)`;
+        updateHeader();
+        updateMatchCounter();
+
+        state.matchSelectedLeft = null;
+        state.matchSelectedRight = null;
+
+        if (state.matchedCount === state.matchPairs.length) {
+          setTimeout(() => {
+            state.completedGames[state.currentGame.id] = true;
+            hideAllAreas();
+            document.getElementById('summaryArea').classList.remove('hidden');
+            document.getElementById('summaryEmoji').textContent = '🎉';
+            document.getElementById('summaryTitle').textContent = 'התאמה מושלמת!';
+            document.getElementById('summaryText').textContent = `התאמתם בהצלחה את כל ${state.matchPairs.length} הזוגות וצברתם ${state.gameScore} נקודות!`;
+          }, 700);
+        }
+      } else {
+        left.classList.add('shake');
+        right.classList.add('shake');
+        fb.className = 'feedback-box wrong';
+        fb.textContent = 'לא מתאים, נסו זוג אחר!';
+        setTimeout(() => {
+          left.classList.remove('selected', 'shake');
+          right.classList.remove('selected', 'shake');
+          state.matchSelectedLeft = null;
+          state.matchSelectedRight = null;
+        }, 450);
+      }
+    }
+
+    /* ---------- MEMORY GAME ---------- */
+    function startMemory() {
+      let pool = MEMORY_PAIRS;
+      if (state.level !== 'all') {
+        pool = pool.filter(p => p.lvl === state.level);
+      }
+      const chosen = shuffle(pool).slice(0, 6);
+      state.memTotalPairs = chosen.length;
+      state.memMatchedPairs = 0;
+      state.memMoves = 0;
+      state.memFlipped = [];
+      state.memLock = false;
+
+      const deck = [];
+      chosen.forEach(p => {
+        deck.push({ pairId: p.id, text: p.a, isEmojiSide: true, exp: p.exp });
+        deck.push({ pairId: p.id, text: p.b, isEmojiSide: false, exp: p.exp });
+      });
+      state.memDeck = shuffle(deck);
+
+      document.getElementById('memoryArea').classList.remove('hidden');
+      document.getElementById('memoryFeedback').className = 'feedback-box hidden';
+      updateMemoryCounter();
+
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = '';
+      state.memDeck.forEach((cardData, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'mem-card';
+        card.dataset.index = idx;
+        card.dataset.pairId = cardData.pairId;
+        card.innerHTML = `
+          <div class="mem-card-inner">
+            <div class="mem-face mem-front">?</div>
+            <div class="mem-face mem-back ${cardData.isEmojiSide ? 'emoji-face' : ''}">${cardData.text}</div>
+          </div>
+        `;
+        card.onclick = () => flipMemoryCard(card, cardData);
+        grid.appendChild(card);
+      });
+    }
+
+    function updateMemoryCounter() {
+      document.getElementById('memoryCounter').textContent = `זוגות שנמצאו: ${state.memMatchedPairs} מתוך ${state.memTotalPairs}`;
+      document.getElementById('memoryMoves').textContent = `ניסיונות: ${state.memMoves}`;
+      document.getElementById('progressFill').style.width = `${(state.memMatchedPairs / state.memTotalPairs) * 100}%`;
+    }
+
+    function flipMemoryCard(card, cardData) {
+      if (state.memLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+      card.classList.add('flipped');
+      state.memFlipped.push({ card, cardData });
+
+      if (state.memFlipped.length === 2) {
+        state.memMoves += 1;
+        state.memLock = true;
+        const [first, second] = state.memFlipped;
+        const fb = document.getElementById('memoryFeedback');
+
+        if (first.cardData.pairId === second.cardData.pairId) {
+          first.card.classList.add('matched');
+          second.card.classList.add('matched');
+          state.memMatchedPairs += 1;
+          state.totalScore += 15;
+          state.totalCorrect += 1;
+          state.gameScore += 15;
+          state.gameCorrect += 1;
+          fb.className = 'feedback-box correct';
+          fb.classList.remove('hidden');
+          fb.textContent = `זוג נכון! (+15 נקודות). ${first.cardData.exp}`;
+          updateHeader();
+          updateMemoryCounter();
+          state.memFlipped = [];
+          state.memLock = false;
+
+          if (state.memMatchedPairs === state.memTotalPairs) {
+            setTimeout(() => {
+              state.completedGames[state.currentGame.id] = true;
+              hideAllAreas();
+              document.getElementById('summaryArea').classList.remove('hidden');
+              document.getElementById('summaryEmoji').textContent = '🧠';
+              document.getElementById('summaryTitle').textContent = 'זיכרון חד!';
+              document.getElementById('summaryText').textContent = `מצאתם את כל ${state.memTotalPairs} הזוגות ב-${state.memMoves} ניסיונות וצברתם ${state.gameScore} נקודות!`;
+            }, 650);
+          }
+        } else {
+          fb.className = 'feedback-box wrong';
+          fb.classList.remove('hidden');
+          fb.textContent = 'לא אותו זוג – נסו לזכור את המיקום ולהמשיך!';
+          updateMemoryCounter();
+          setTimeout(() => {
+            first.card.classList.remove('flipped');
+            second.card.classList.remove('flipped');
+            state.memFlipped = [];
+            state.memLock = false;
+          }, 850);
+        }
+      }
+    }
+
+    function restartCurrentGame() {
+      startGame(state.currentGame.id);
+    }
+
+    function showMenu() {
+      document.getElementById('gameView').classList.add('hidden');
+      document.getElementById('menuView').classList.remove('hidden');
+      renderMenu();
+    }
+
+    function updateHeader() {
+      document.getElementById('totalScore').textContent = state.totalScore;
+      document.getElementById('totalCorrect').textContent = state.totalCorrect;
+    }
+
+    function resetAll() {
+      state.totalScore = 0;
+      state.totalCorrect = 0;
+      state.completedGames = {};
+      updateHeader();
+      showMenu();
+    }
+
+    renderMenu();
+  </script>
+</body>
+</html>
